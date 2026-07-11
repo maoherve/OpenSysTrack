@@ -1,0 +1,11 @@
+services:
+
+  php:
+    build:
+      context: .
+      dockerfile: docker/php/Dockerfile
+    container_name: systrack-php
+    volumes:
+      - ./:/var/www/html
+    working_dir: /var/www/html
+    tty: true
