@@ -8,3 +8,25 @@ services:
     volumes:
       - ./:/var/www/html
     working_dir: /var/www/html
+    env_file:
+      - .env.docker
+    networks:
+      - systrack
+
+  nginx:
+    image: nginx:1.31-alpine
+    container_name: systrack-nginx
+    ports:
+      - "80:80"
+    volumes:
+      - ./:/var/www/html
+      - ./docker/nginx/default.conf:/etc/nginx/conf.d/default.conf
+    depends_on:
+      - php
+    networks:
+      - systrack
+
+
+networks:
+  systrack:
+    driver: bridge
