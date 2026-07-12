@@ -26,7 +26,21 @@ services:
     networks:
       - systrack
 
+  postgres:
+    image: postgres:17-alpine
+    container_name: systrack-postgres
+    environment:
+      POSTGRES_DB: systrack
+      POSTGRES_USER: systrack
+      POSTGRES_PASSWORD: secret
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    networks:
+      - systrack
 
 networks:
   systrack:
     driver: bridge
+
+volumes:
+  postgres_data:
