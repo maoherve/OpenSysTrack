@@ -15,4 +15,54 @@ class AssetController extends Controller
             'assets' => $assets
         ]);
     }
+
+    public function create()
+    {
+        return view('assets.create');
+    }
+
+    public function store(Request $request)
+    {
+        $validated = $request->validate([
+            'name' => 'required|string|max:255',
+            'type' => 'required|string|max:255',
+            'brand' => 'required|string|max:255',
+            'serial_number' => 'required|string|max:255|unique:assets',
+            'status' => 'required|string|max:255',
+
+            'model' => 'nullable|string|max:255',
+            'purchase_date' => 'nullable|date',
+            'purchase_price' => 'nullable|numeric',
+            'notes' => 'nullable|string',
+        ]);
+
+        Asset::create($validated);
+
+        return redirect()->route('assets.index');
+    }
+
+    public function edit(Asset $asset)
+    {
+        return view('assets.edit', compact('asset'));//compact transforme une variable PHP en tableau associatif
+    }
+
+    public function update(Request $request, Asset $asset)
+    {
+        $validated = $request->validate([
+            'name' => 'required|string|max:255',
+            'type' => 'required|string|max:255',
+            'brand' => 'required|string|max:255',
+            'serial_number' => 'required|string|max:255',
+            'status' => 'required|string|max:255',
+
+            'model' => 'nullable|string|max:255',
+            'purchase_date' => 'nullable|date',
+            'purchase_price' => 'nullable|numeric',
+            'notes' => 'nullable|string',
+        ]);
+
+        $asset->update($validated);
+
+        return redirect()->route('assets.index');
+    }
 }

@@ -7,4 +7,4 @@ Route::get('/', function () {
     return view('welcome');
 });
 
-Route::get('/assets', [AssetController::class, 'index']);
+Route::resource('assets', AssetController::class);

@@ -9,6 +9,10 @@
 
 <h1>Inventaire matériel</h1>
 
+<a href="{{ route('assets.create') }}">
+    Ajouter un équipement
+</a>
+
 @if($assets->isEmpty())
 
     <p>Aucun équipement enregistré.</p>
@@ -22,6 +26,7 @@
             <th>Type</th>
             <th>Marque</th>
             <th>Statut</th>
+            <th>Actions</th>
         </tr>
     </thead>
 
@@ -33,6 +38,11 @@
             <td>{{ $asset->type }}</td>
             <td>{{ $asset->brand }}</td>
             <td>{{ $asset->status }}</td>
+            <td>
+                <a href="{{ route('assets.edit', $asset) }}">
+                    Modifier
+                </a>
+            </td>
         </tr>
 
         @endforeach
