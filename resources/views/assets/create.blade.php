@@ -10,6 +10,19 @@
 
         <h1>Ajouter un équipement</h1>
 
+        @if ($errors->any())
+            <div>
+                <strong>Des erreurs sont présentes :</strong>
+
+                <ul>
+                    @foreach ($errors->all() as $error)
+                        <li>{{ $error }}</li>
+                    @endforeach
+                </ul>
+
+            </div>
+        @endif
+        
         <form method="POST" action="{{ route('assets.store') }}">
 
             @csrf
