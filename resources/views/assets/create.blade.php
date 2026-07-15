@@ -1,79 +1,34 @@
 <!DOCTYPE html>
 <html lang="fr">
-<head>
-    <meta charset="UTF-8">
-    <title>Ajouter un équipement</title>
-</head>
 
-<body>
+    <head>
+        <meta charset="UTF-8">
+        <title>Ajouter un équipement</title>
+    </head>
 
-    <h1>Ajouter un équipement</h1>
+    <body>
 
-    <form method="POST" action="{{ route('assets.store') }}">
+        <h1>Ajouter un équipement</h1>
 
-        @csrf
+        <form method="POST" action="{{ route('assets.store') }}">
 
-        <label>
-            Nom :
-            <input type="text" name="name">
-        </label>
+            @csrf
 
-        <br>
+            @include('assets._form')
 
-        <label>
-            Type :
-            <input type="text" name="type">
-        </label>
+            <br>
 
-        <br>
+            <button type="submit">
+                Enregistrer
+            </button>
 
-        <label>
-            Marque :
-            <input type="text" name="brand">
-        </label>
+        </form>
 
         <br>
 
-        <label>
-            Modèle :
-            <input type="text" name="model">
-        </label>
+        <a href="{{ route('assets.index') }}">
+            Retour à l'inventaire
+        </a>
 
-        <br>
-
-        <label>
-            Numéro de série :
-            <input type="text" name="serial_number">
-        </label>
-
-        <br>
-
-        <label>
-            Statut :
-            <input type="text" name="status" value="active">
-        </label>
-
-        <br>
-
-        <label>
-            Prix :
-            <input type="number" step="0.01" name="purchase_price">
-        </label>
-
-        <br>
-
-        <label>
-            Notes :
-            <textarea name="notes"></textarea>
-        </label>
-
-        <br>
-
-        <button type="submit">
-            Enregistrer
-        </button>
-
-    </form>
-
-</body>
+    </body>
 </html>

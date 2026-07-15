@@ -2,6 +2,9 @@
 
 namespace App\Http\Controllers;
 
+use Illuminate\Validation\Rules\Enum;
+use App\Enums\AssetType;
+use App\Enums\AssetStatus;
 use App\Models\Asset;
 use Illuminate\Http\Request;
 
@@ -25,11 +28,16 @@ class AssetController extends Controller
     {
         $validated = $request->validate([
             'name' => 'required|string|max:255',
-            'type' => 'required|string|max:255',
+            'type' => [
+                'required',
+                new Enum(AssetType::class),
+            ],
             'brand' => 'required|string|max:255',
             'serial_number' => 'required|string|max:255|unique:assets',
-            'status' => 'required|string|max:255',
-
+            'status' => [
+                'required',
+                new Enum(AssetStatus::class),
+            ],
             'model' => 'nullable|string|max:255',
             'purchase_date' => 'nullable|date',
             'purchase_price' => 'nullable|numeric',
@@ -50,11 +58,16 @@ class AssetController extends Controller
     {
         $validated = $request->validate([
             'name' => 'required|string|max:255',
-            'type' => 'required|string|max:255',
+            'type' => [
+                'required',
+                new Enum(AssetType::class),
+            ],
             'brand' => 'required|string|max:255',
             'serial_number' => 'required|string|max:255',
-            'status' => 'required|string|max:255',
-
+            'status' => [
+                'required',
+                new Enum(AssetStatus::class),
+            ],
             'model' => 'nullable|string|max:255',
             'purchase_date' => 'nullable|date',
             'purchase_price' => 'nullable|numeric',
@@ -63,6 +76,12 @@ class AssetController extends Controller
 
         $asset->update($validated);
 
+        return redirect()->route('assets.index');
+    }
+
+    public function destroy(Asset $asset)
+    {
+        $asset->delete();
         return redirect()->route('assets.index');
     }
 }

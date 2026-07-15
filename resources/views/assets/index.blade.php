@@ -35,13 +35,27 @@
 
         <tr>
             <td>{{ $asset->name }}</td>
-            <td>{{ $asset->type }}</td>
+            <td>{{ $asset->type->label() }}</td>
             <td>{{ $asset->brand }}</td>
-            <td>{{ $asset->status }}</td>
+            <td>{{ $asset->status->label() }}</td>
             <td>
                 <a href="{{ route('assets.edit', $asset) }}">
                     Modifier
                 </a>
+
+                <form
+                    action="{{ route('assets.destroy', $asset) }}"
+                    method="POST"
+                    style="display:inline"
+                    onsubmit="return confirm('Supprimer cet équipement ?')"
+                >
+                    @csrf
+                    @method('DELETE')
+
+                    <button type="submit">
+                        Supprimer
+                    </button>
+                </form>
             </td>
         </tr>
 
