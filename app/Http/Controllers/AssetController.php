@@ -3,11 +3,13 @@
 namespace App\Http\Controllers;
 
 use App\Models\Asset;
-use Illuminate\Http\Request;
+use App\Http\Requests\StoreAssetRequest;
+use App\Http\Requests\UpdateAssetRequest;
+use App\Models\User;
 
 class AssetController extends Controller
 {
-    public function index()
+    public function index()// Affiche la liste des équipements
     {
         $assets = Asset::all();
 
@@ -16,53 +18,41 @@ class AssetController extends Controller
         ]);
     }
 
-    public function create()
+    public function create()// Affiche le formulaire de création
     {
-        return view('assets.create');
+        $users = User::all();
+        return view('assets.create', compact('users'));
     }
 
-    public function store(Request $request)
+    public function store(StoreAssetRequest $request)//Validation déléguée au Form Request/, verif et validation en bdd
     {
-        $validated = $request->validate([
-            'name' => 'required|string|max:255',
-            'type' => 'required|string|max:255',
-            'brand' => 'required|string|max:255',
-            'serial_number' => 'required|string|max:255|unique:assets',
-            'status' => 'required|string|max:255',
+        Asset::create($request->validated());
 
-            'model' => 'nullable|string|max:255',
-            'purchase_date' => 'nullable|date',
-            'purchase_price' => 'nullable|numeric',
-            'notes' => 'nullable|string',
-        ]);
-
-        Asset::create($validated);
-
-        return redirect()->route('assets.index');
+        return redirect()
+            ->route('assets.index')
+            ->with('success', 'Équipement créé avec succès.');
     }
 
-    public function edit(Asset $asset)
+    public function edit(Asset $asset)//call edit form
     {
-        return view('assets.edit', compact('asset'));//compact transforme une variable PHP en tableau associatif
+        $users = User::all();
+        return view('assets.edit', compact('asset', 'usersre'));//compact convertit la variable $asset en ['asset' => $asset]
     }
 
-    public function update(Request $request, Asset $asset)
+    public function update(UpdateAssetRequest $request, Asset $asset)//Validation déléguée au Form Request/, verif et validation en bdd
     {
-        $validated = $request->validate([
-            'name' => 'required|string|max:255',
-            'type' => 'required|string|max:255',
-            'brand' => 'required|string|max:255',
-            'serial_number' => 'required|string|max:255',
-            'status' => 'required|string|max:255',
+        $asset->update($request->validated());
 
-            'model' => 'nullable|string|max:255',
-            'purchase_date' => 'nullable|date',
-            'purchase_price' => 'nullable|numeric',
-            'notes' => 'nullable|string',
-        ]);
+        return redirect()
+            ->route('assets.index')
+            ->with('success', 'Équipement modifié avec succès.');
+    }
 
-        $asset->update($validated);
-
-        return redirect()->route('assets.index');
+    public function destroy(Asset $asset)// delete
+    {
+        $asset->delete();
+        return redirect()
+            ->route('assets.index')
+            ->with('success', 'Équipement supprimé avec succès.');
     }
 }
