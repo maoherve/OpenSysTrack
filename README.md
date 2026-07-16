@@ -1,58 +1,431 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# OpenSysTrack
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+OpenSysTrack est un projet Open Source de gestion de parc informatique développé dans le but de progresser en administration système, DevOps et développement Laravel.
 
-## About Laravel
+Le projet est construit progressivement afin de comprendre les bonnes pratiques de développement, d'architecture et de gestion d'une application métier.
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+---
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+# Objectifs
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+* Gérer un inventaire informatique
+* Suivre le cycle de vie des équipements
+* Associer du matériel à des utilisateurs
+* Construire une application Laravel moderne
+* Utiliser Docker comme environnement de développement
+* Découvrir les bonnes pratiques de conception
 
-## Learning Laravel
+---
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+# Stack technique
 
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+* PHP 8.4
+* Laravel 13
+* PostgreSQL 17
+* Nginx
+* Docker / Docker Compose
+* Blade
+* Git
 
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
+---
 
-## Agentic Development
+# Architecture Docker
 
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
+Le projet est composé de trois conteneurs.
 
-```bash
-composer require laravel/boost --dev
+## PHP
 
-php artisan boost:install
+Contient Laravel et exécute le code PHP.
+
+Responsabilités :
+
+* PHP-FPM
+* Composer
+* Artisan
+
+---
+
+## Nginx
+
+Serveur Web.
+
+Responsabilités :
+
+* reçoit les requêtes HTTP
+* sert les fichiers publics
+* transmet les requêtes PHP à PHP-FPM
+
+---
+
+## PostgreSQL
+
+Base de données.
+
+Responsabilités :
+
+* stockage des données
+* persistance via un volume Docker
+
+---
+
+# Ce qui a été réalisé
+
+## Infrastructure
+
+* Docker Compose
+* Image PHP personnalisée
+* Conteneur Nginx
+* Conteneur PostgreSQL
+* Réseau Docker dédié
+* Variables d'environnement
+
+---
+
+## Laravel
+
+Installation complète de Laravel.
+
+Configuration de :
+
+* connexion PostgreSQL
+* migrations
+* modèles Eloquent
+* contrôleurs
+* routes
+
+---
+
+## Premier module : Assets
+
+CRUD complet.
+
+Fonctionnalités :
+
+* création d'un équipement
+* modification
+* suppression
+* affichage de la liste
+
+---
+
+# Structure MVC
+
+Le module suit l'architecture MVC.
+
+Model
+
+```
+Asset
 ```
 
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
+Controller
 
-## Contributing
+```
+AssetController
+```
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+Views
 
-## Code of Conduct
+```
+assets/
+    index.blade.php
+    create.blade.php
+    edit.blade.php
+    _form.blade.php
+```
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+---
 
-## Security Vulnerabilities
+# Formulaire partagé
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+Les formulaires Create et Edit utilisent un partial Blade.
 
-## License
+```
+assets/_form.blade.php
+```
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+Cela évite la duplication du code.
+
+---
+
+# Form Requests
+
+La validation est externalisée.
+
+```
+StoreAssetRequest
+UpdateAssetRequest
+```
+
+Le contrôleur ne contient plus les règles de validation.
+
+Il ne fait que :
+
+* recevoir la requête
+* créer ou modifier le modèle
+* rediriger
+
+---
+
+# Enums
+
+Deux Enums PHP sont utilisés.
+
+## AssetStatus
+
+Statuts possibles :
+
+* Active
+* Maintenance
+* Stock
+* Retired
+* Lost
+
+Chaque Enum possède une méthode :
+
+```
+label()
+```
+
+qui permet d'afficher un libellé utilisateur.
+
+---
+
+## AssetType
+
+Types de matériel :
+
+* Laptop
+* Desktop
+* Server
+* Phone
+* Tablet
+* Monitor
+* Printer
+* Network
+* Storage
+* Other
+
+L'utilisation des Enums évite les chaînes de caractères écrites "en dur" dans le projet.
+
+---
+
+# Eloquent
+
+Le modèle Asset utilise :
+
+* fillable
+* casts
+
+Exemple :
+
+```
+status -> AssetStatus
+type -> AssetType
+purchase_date -> date (Carbon)
+purchase_price -> decimal
+```
+
+Les casts permettent à Laravel de convertir automatiquement les données provenant de la base de données.
+
+---
+
+# Validation
+
+La validation est réalisée via les Form Requests.
+
+Les règles comprennent notamment :
+
+* champs obligatoires
+* validation des Enums
+* unicité du numéro de série
+* validation des dates
+* validation des nombres
+
+---
+
+# Blade
+
+Le projet utilise :
+
+* layouts simples
+* partials
+* directives Blade
+
+Exemples :
+
+```
+@csrf
+@method()
+@foreach
+@if
+@include
+@error
+```
+
+---
+
+# Ce qui a été appris
+
+## Docker
+
+* images
+* conteneurs
+* volumes
+* réseaux
+* Docker Compose
+
+Comprendre la différence entre :
+
+Image
+
+→ modèle de conteneur
+
+Conteneur
+
+→ instance en cours d'exécution
+
+---
+
+## Laravel
+
+Comprendre :
+
+* Routes
+* Controllers
+* Models
+* Blade
+* Eloquent
+* Migrations
+* Validation
+* Form Requests
+* Enums
+* Mass Assignment
+* Route Model Binding
+
+---
+
+## HTTP
+
+Comprendre les méthodes :
+
+GET
+
+Afficher une page.
+
+POST
+
+Créer une ressource.
+
+PUT/PATCH
+
+Modifier une ressource.
+
+DELETE
+
+Supprimer une ressource.
+
+---
+
+## Sécurité
+
+### CSRF
+
+Chaque formulaire contient :
+
+```
+@csrf
+```
+
+Laravel vérifie que la requête provient bien du formulaire généré par l'application.
+
+---
+
+## Route Model Binding
+
+Laravel transforme automatiquement :
+
+```
+/assets/5
+```
+
+en :
+
+```
+Asset $asset
+```
+
+sans écrire de requête SQL.
+
+---
+
+## Form Requests
+
+Les contrôleurs restent légers.
+
+Ils ne contiennent plus les règles de validation.
+
+Cela respecte le principe de responsabilité unique (Single Responsibility Principle).
+
+---
+
+## Enum
+
+Les Enums remplacent les chaînes de caractères.
+
+Exemple :
+
+Avant
+
+```
+active
+maintenance
+stock
+```
+
+Après
+
+```
+AssetStatus::ACTIVE
+AssetStatus::MAINTENANCE
+```
+
+Les avantages :
+
+* moins d'erreurs
+* autocomplétion
+* validation plus sûre
+* code plus lisible
+
+---
+
+# À venir
+
+Le projet continuera avec :
+
+* utilisateurs
+* affectation du matériel
+* catégories
+* localisation
+* historique des mouvements
+* authentification
+* tableau de bord
+* API REST
+* tests
+* CI/CD
+* déploiement
+
+---
+
+# Objectif pédagogique
+
+L'objectif n'est pas uniquement de produire une application fonctionnelle.
+
+Chaque fonctionnalité est développée afin de comprendre :
+
+* pourquoi Laravel fonctionne ainsi ;
+* quelles sont les bonnes pratiques ;
+* comment structurer un projet professionnel ;
+* comment produire un code maintenable.
+
+L'application évoluera progressivement jusqu'à devenir un véritable outil de gestion de parc informatique.

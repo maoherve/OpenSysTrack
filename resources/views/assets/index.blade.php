@@ -9,6 +9,12 @@
 
 <h1>Inventaire matériel</h1>
 
+@if (session('success'))
+    <div>
+        {{ session('success') }}
+    </div>
+@endif
+
 <a href="{{ route('assets.create') }}">
     Ajouter un équipement
 </a>
