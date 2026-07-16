@@ -114,6 +114,27 @@
 <br>
 
 <label>
+    Attribué à :
+    <select name="user_id">
+        <option value="">
+            Aucun utilisateur
+        </option>
+
+        @foreach($users as $user)
+            <option
+                value="{{ $user->id }}"
+                {{ old('user_id', $asset->user_id ?? '') == $user->id ? 'selected' : '' }}
+            >
+                {{ $user->name }}
+            </option>
+        @endforeach
+
+    </select>
+</label>
+
+<br>
+
+<label>
     Notes :
 
     <textarea name="notes">{{ old('notes', $asset->notes ?? '') }}</textarea>

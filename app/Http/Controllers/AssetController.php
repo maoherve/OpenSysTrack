@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Asset;
 use App\Http\Requests\StoreAssetRequest;
 use App\Http\Requests\UpdateAssetRequest;
+use App\Models\User;
 
 class AssetController extends Controller
 {
@@ -19,7 +20,8 @@ class AssetController extends Controller
 
     public function create()// Affiche le formulaire de création
     {
-        return view('assets.create');
+        $users = User::all();
+        return view('assets.create', compact('users'));
     }
 
     public function store(StoreAssetRequest $request)//Validation déléguée au Form Request/, verif et validation en bdd
@@ -33,7 +35,8 @@ class AssetController extends Controller
 
     public function edit(Asset $asset)//call edit form
     {
-        return view('assets.edit', compact('asset'));//compact convertit la variable $asset en ['asset' => $asset]
+        $users = User::all();
+        return view('assets.edit', compact('asset', 'usersre'));//compact convertit la variable $asset en ['asset' => $asset]
     }
 
     public function update(UpdateAssetRequest $request, Asset $asset)//Validation déléguée au Form Request/, verif et validation en bdd

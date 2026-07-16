@@ -45,6 +45,11 @@ class UpdateAssetRequest extends FormRequest
 
             'purchase_price' => 'nullable|numeric',
 
+            'user_id' => [
+                'nullable',
+                'exists:users,id',
+            ],
+
             'notes' => 'nullable|string',
         ];
     }
